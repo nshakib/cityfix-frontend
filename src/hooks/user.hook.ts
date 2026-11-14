@@ -20,4 +20,3 @@ export function useGetStaffList(departmentId?: string) {
     enabled: !!departmentId,
   });
 }
- 

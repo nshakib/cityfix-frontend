@@ -6,11 +6,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useGetMyComplaints } from "@/hooks/complaints.hook";
-import {
-  complaintStatuses,
-  type MyComplaint,
-} from "@/types/complaints.type";
-import { ComplaintStatus } from "@/types/complaints.type";
+import { complaintStatuses, type MyComplaint } from "@/types/complaints.type";
+import type { ComplaintStatus } from "@/types/complaints.type";
 
 // "IN_PROGRESS" -> "In progress"
 const label = (value: string) => {
@@ -27,7 +24,9 @@ function statusMessage(complaint: MyComplaint): string {
     case "ACKNOWLEDGED":
       return "Reviewed. Waiting for a staff member to be assigned.";
     case "ASSIGNED":
-      return staff ? `Assigned to ${staff}. Work will start soon.` : "Assigned. Work will start soon.";
+      return staff
+        ? `Assigned to ${staff}. Work will start soon.`
+        : "Assigned. Work will start soon.";
     case "IN_PROGRESS":
       return staff ? `${staff} is working on it.` : "Work is in progress.";
     case "RESOLVED":
@@ -75,7 +74,9 @@ export default function MyComplaintsList() {
               id="status-filter"
               className="h-9 rounded-md border border-input bg-background px-3 text-sm"
               value={status}
-              onChange={(e) => setStatus(e.target.value as ComplaintStatus | "")}
+              onChange={(e) =>
+                setStatus(e.target.value as ComplaintStatus | "")
+              }
             >
               <option value="">All statuses</option>
               {complaintStatuses.map((s) => (
@@ -86,12 +87,17 @@ export default function MyComplaintsList() {
             </select>
           </div>
           <p className="text-sm text-muted-foreground">
-            {complaints.length} {complaints.length === 1 ? "complaint" : "complaints"}
+            {complaints.length}{" "}
+            {complaints.length === 1 ? "complaint" : "complaints"}
           </p>
         </div>
       )}
 
-      {isPending && <p className="text-sm text-muted-foreground">Loading your complaints...</p>}
+      {isPending && (
+        <p className="text-sm text-muted-foreground">
+          Loading your complaints...
+        </p>
+      )}
       {isError && (
         <p className="text-sm text-destructive">
           Could not load your complaints. Refresh to try again.
@@ -102,7 +108,8 @@ export default function MyComplaintsList() {
         <div className="flex flex-col items-start gap-3 rounded-lg border p-6">
           <p className="font-medium">You have not reported anything yet.</p>
           <p className="text-sm text-muted-foreground">
-            Spotted a broken streetlight, a blocked drain, or a pothole? Tell the city team.
+            Spotted a broken streetlight, a blocked drain, or a pothole? Tell
+            the city team.
           </p>
           <Button asChild>
             <Link href="/citizen/complaints/new">Report your first issue</Link>
@@ -111,16 +118,23 @@ export default function MyComplaintsList() {
       )}
 
       {all.length > 0 && complaints.length === 0 && (
-        <p className="text-sm text-muted-foreground">No complaints with this status.</p>
+        <p className="text-sm text-muted-foreground">
+          No complaints with this status.
+        </p>
       )}
 
       <ul className="flex flex-col gap-4">
         {complaints.map((complaint) => (
-          <li key={complaint.id} className="flex flex-col gap-3 rounded-lg border p-4">
+          <li
+            key={complaint.id}
+            className="flex flex-col gap-3 rounded-lg border p-4"
+          >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="font-medium">{complaint.title}</h2>
-                <p className="text-sm text-muted-foreground">{complaint.location}</p>
+                <p className="text-sm text-muted-foreground">
+                  {complaint.location}
+                </p>
               </div>
               <span className="shrink-0 rounded-full border px-2 py-0.5 text-xs">
                 {label(complaint.status)}
@@ -129,7 +143,9 @@ export default function MyComplaintsList() {
 
             <p className="line-clamp-2 text-sm">{complaint.description}</p>
 
-            <p className="text-sm text-muted-foreground">{statusMessage(complaint)}</p>
+            <p className="text-sm text-muted-foreground">
+              {statusMessage(complaint)}
+            </p>
 
             <dl className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
               <div className="flex gap-1">

@@ -16,11 +16,15 @@ import {
   useUpdateCategoryStatus,
 } from "@/hooks/category.hook";
 import { useGetDepartments } from "@/hooks/department.hook";
-import type { Category} from "@/types/category.type";
+import type { Category } from "@/types/category.type";
 import type { Department } from "@/types/department.type";
-import { categorySchema, CategorySchemaType} from "@/validation/category.validation";
+import {
+  categorySchema,
+  type CategorySchemaType,
+} from "@/validation/category.validation";
 
-const errorMessage = (err: any, fallback: string) => err?.data?.message ?? fallback;
+const errorMessage = (err: any, fallback: string) =>
+  err?.data?.message ?? fallback;
 
 function CategoryForm({
   editing,
@@ -60,7 +64,9 @@ function CategoryForm({
       onDone();
     },
     onError: (err: any) =>
-      toast.error(errorMessage(err, "Could not save the category. Please try again.")),
+      toast.error(
+        errorMessage(err, "Could not save the category. Please try again."),
+      ),
   };
 
   const onSubmit = (values: CategorySchemaType) => {
@@ -73,12 +79,16 @@ function CategoryForm({
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-4 rounded-lg border p-4 sm:max-w-md"
     >
-      <h2 className="font-medium">{editing ? "Edit category" : "New category"}</h2>
+      <h2 className="font-medium">
+        {editing ? "Edit category" : "New category"}
+      </h2>
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">Name</Label>
         <Input id="name" aria-invalid={!!errors.name} {...register("name")} />
-        {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
+        {errors.name && (
+          <p className="text-sm text-destructive">{errors.name.message}</p>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -97,13 +107,19 @@ function CategoryForm({
           ))}
         </select>
         {errors.departmentId && (
-          <p className="text-sm text-destructive">{errors.departmentId.message}</p>
+          <p className="text-sm text-destructive">
+            {errors.departmentId.message}
+          </p>
         )}
       </div>
 
       <div className="flex gap-2">
         <Button type="submit" disabled={isCreating || isUpdating}>
-          {isCreating || isUpdating ? "Saving..." : editing ? "Save changes" : "Create category"}
+          {isCreating || isUpdating
+            ? "Saving..."
+            : editing
+              ? "Save changes"
+              : "Create category"}
         </Button>
         <Button type="button" variant="outline" onClick={onDone}>
           Cancel
@@ -117,7 +133,8 @@ export default function CategoryManager() {
   const queryClient = useQueryClient();
   const { data: categoryData, isPending, isError } = useGetCategories();
   const { data: departmentData } = useGetDepartments();
-  const { mutate: setStatus, isPending: isChangingStatus } = useUpdateCategoryStatus();
+  const { mutate: setStatus, isPending: isChangingStatus } =
+    useUpdateCategoryStatus();
 
   // null = form closed, "new" = creating, Category = editing that row
   const [formState, setFormState] = useState<null | "new" | Category>(null);
@@ -137,10 +154,13 @@ export default function CategoryManager() {
       { id: category.id, status: next },
       {
         onSuccess: () => {
-          toast.success(next === "ACTIVE" ? "Category activated" : "Category deactivated");
+          toast.success(
+            next === "ACTIVE" ? "Category activated" : "Category deactivated",
+          );
           queryClient.invalidateQueries({ queryKey: ["categories"] });
         },
-        onError: (err: any) => toast.error(errorMessage(err, "Could not change the status.")),
+        onError: (err: any) =>
+          toast.error(errorMessage(err, "Could not change the status.")),
       },
     );
   };
@@ -154,7 +174,9 @@ export default function CategoryManager() {
             Each category routes new complaints to a default department.
           </p>
         </div>
-        {formState === null && <Button onClick={() => setFormState("new")}>New category</Button>}
+        {formState === null && (
+          <Button onClick={() => setFormState("new")}>New category</Button>
+        )}
       </header>
 
       {formState !== null && (
@@ -166,14 +188,19 @@ export default function CategoryManager() {
         />
       )}
 
-      {isPending && <p className="text-sm text-muted-foreground">Loading categories...</p>}
+      {isPending && (
+        <p className="text-sm text-muted-foreground">Loading categories...</p>
+      )}
       {isError && (
-        <p className="text-sm text-destructive">Could not load categories. Refresh to try again.</p>
+        <p className="text-sm text-destructive">
+          Could not load categories. Refresh to try again.
+        </p>
       )}
 
       {!isPending && !isError && categories.length === 0 && (
         <p className="text-sm text-muted-foreground">
-          No categories yet. Create one so citizens can file complaints against it.
+          No categories yet. Create one so citizens can file complaints against
+          it.
         </p>
       )}
 
@@ -193,14 +220,19 @@ export default function CategoryManager() {
                 <tr key={category.id} className="border-b last:border-b-0">
                   <td className="px-4 py-3 font-medium">{category.name}</td>
                   <td className="px-4 py-3">
-                    {departmentName.get(category.departmentId) ?? "Unknown department"}
+                    {departmentName.get(category.departmentId) ??
+                      "Unknown department"}
                   </td>
                   <td className="px-4 py-3">
                     {category.status === "INACTIVE" ? "Inactive" : "Active"}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">
-                      <Button size="sm" variant="outline" onClick={() => setFormState(category)}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setFormState(category)}
+                      >
                         Edit
                       </Button>
                       <Button
@@ -209,7 +241,9 @@ export default function CategoryManager() {
                         disabled={isChangingStatus}
                         onClick={() => toggleStatus(category)}
                       >
-                        {category.status === "INACTIVE" ? "Activate" : "Deactivate"}
+                        {category.status === "INACTIVE"
+                          ? "Activate"
+                          : "Deactivate"}
                       </Button>
                     </div>
                   </td>

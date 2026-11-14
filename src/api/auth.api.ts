@@ -1,10 +1,12 @@
 import apiClient from "@/lib/apiClient";
-import {
+import type {
   LoginPayload,
   RegistrationPayload,
   ResendOtpPayload,
   VerifyAccountPayload,
 } from "@/types";
+import type { ApiResponse } from "@/types/api.type";
+import type { MeResponseData } from "@/types";
 
 export function userLogin(payload: LoginPayload) {
   return apiClient("/auth/login", { method: "POST", body: payload });
@@ -14,7 +16,7 @@ export function verifyAccount(payload: VerifyAccountPayload) {
   return apiClient("/auth/verify-email", { method: "POST", body: payload });
 }
 
-export function resendOtp(payload: ResendOtpPayload) {
+export function userResendOtp(payload: ResendOtpPayload) {
   return apiClient("/auth/resend-otp", { method: "POST", body: payload });
 }
 
@@ -27,7 +29,7 @@ export function userLogout() {
 }
 
 export function getMe() {
-  return apiClient("/auth/me");
+  return apiClient<ApiResponse<MeResponseData>>("/auth/me");
 }
 
 export function googleOAuth(payload: { idToken: string }) {

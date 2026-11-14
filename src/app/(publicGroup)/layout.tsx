@@ -1,7 +1,6 @@
-
 import Footer from "@/components/layout/public/Footer";
 import Navbar from "@/components/layout/public/Navbar";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 export default function layout({ children }: { children: ReactNode }) {
   return (

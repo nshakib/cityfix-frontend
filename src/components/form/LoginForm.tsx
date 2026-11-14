@@ -18,7 +18,7 @@ import { useLogin } from "@/hooks";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Link from "next/link";
-import {Spinner} from "../ui/spinner"
+import { Spinner } from "../ui/spinner";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function LoginForm() {
@@ -29,35 +29,35 @@ export default function LoginForm() {
 
   const queryClient = useQueryClient();
 
-const form = useForm({
-  defaultValues: {
-    email: "admin@test.com",
-    password: "Password@1234",
-  },
-  validators: {
-    onSubmit: loginSchema,
-  },
-  onSubmit: ({ value }) => {
-    const loginData = {
-      email: value.email,
-      password: value.password,
-    };
+  const form = useForm({
+    defaultValues: {
+      email: "admin@test.com",
+      password: "Password@1234",
+    },
+    validators: {
+      onSubmit: loginSchema,
+    },
+    onSubmit: ({ value }) => {
+      const loginData = {
+        email: value.email,
+        password: value.password,
+      };
 
-    login(loginData, {
-      onSuccess: async () => {
-        await queryClient.invalidateQueries({
-          queryKey: ["user"],
-        });
+      login(loginData, {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({
+            queryKey: ["user"],
+          });
 
-        toast.success("Login successful");
-        router.push("/");
-      },
-      onError: () => {
-        toast.warning("Something went wrong. Please try again.");
-      },
-    });
-  },
-});
+          toast.success("Login successful");
+          router.push("/");
+        },
+        onError: () => {
+          toast.warning("Something went wrong. Please try again.");
+        },
+      });
+    },
+  });
 
   return (
     <div className="flex flex-col gap-5">

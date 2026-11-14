@@ -17,14 +17,18 @@ import {
   type ComplaintSchemaType,
 } from "@/validation/complaint.validation";
 
-const errorMessage = (err: any, fallback: string) => err?.data?.message ?? fallback;
+const errorMessage = (err: any, fallback: string) =>
+  err?.data?.message ?? fallback;
 
 const MAX_DESCRIPTION = 2000;
 
 export default function SubmitComplaintForm() {
   const queryClient = useQueryClient();
-  const { data: categoryData, isPending: isLoadingCategories, isError: categoriesFailed } =
-    useGetCategories();
+  const {
+    data: categoryData,
+    isPending: isLoadingCategories,
+    isError: categoriesFailed,
+  } = useGetCategories();
   const { mutate: createComplaint, isPending } = useCreateComplaint();
   const [submittedTitle, setSubmittedTitle] = useState<string | null>(null);
 
@@ -51,7 +55,12 @@ export default function SubmitComplaintForm() {
         reset();
       },
       onError: (err: any) =>
-        toast.error(errorMessage(err, "Could not submit your complaint. Please try again.")),
+        toast.error(
+          errorMessage(
+            err,
+            "Could not submit your complaint. Please try again.",
+          ),
+        ),
     });
   };
 
@@ -60,11 +69,14 @@ export default function SubmitComplaintForm() {
       <div className="mx-auto flex max-w-xl flex-col gap-4 p-6">
         <h1 className="text-xl font-semibold">Complaint submitted</h1>
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">{submittedTitle}</span> has been sent to
-          the city team. An admin will review it and assign it to the right department.
+          <span className="font-medium text-foreground">{submittedTitle}</span>{" "}
+          has been sent to the city team. An admin will review it and assign it
+          to the right department.
         </p>
         <div className="flex gap-2">
-          <Button onClick={() => setSubmittedTitle(null)}>Report another issue</Button>
+          <Button onClick={() => setSubmittedTitle(null)}>
+            Report another issue
+          </Button>
           <Button variant="outline" asChild>
             <Link href="/citizen/complaints">View my complaints</Link>
           </Button>
@@ -78,8 +90,8 @@ export default function SubmitComplaintForm() {
       <header>
         <h1 className="text-xl font-semibold">Report an issue</h1>
         <p className="text-sm text-muted-foreground">
-          Describe the problem and where it is. The more specific you are, the faster it can be
-          fixed.
+          Describe the problem and where it is. The more specific you are, the
+          faster it can be fixed.
         </p>
       </header>
 
@@ -92,7 +104,9 @@ export default function SubmitComplaintForm() {
             aria-invalid={!!errors.title}
             {...register("title")}
           />
-          {errors.title && <p className="text-sm text-destructive">{errors.title.message}</p>}
+          {errors.title && (
+            <p className="text-sm text-destructive">{errors.title.message}</p>
+          )}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -104,7 +118,9 @@ export default function SubmitComplaintForm() {
             {...register("categoryId")}
           >
             <option value="">
-              {isLoadingCategories ? "Loading categories..." : "Select a category"}
+              {isLoadingCategories
+                ? "Loading categories..."
+                : "Select a category"}
             </option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
@@ -117,13 +133,17 @@ export default function SubmitComplaintForm() {
               Could not load categories. Refresh to try again.
             </p>
           )}
-          {!isLoadingCategories && !categoriesFailed && categories.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              No categories are available yet. Please check back later.
-            </p>
-          )}
+          {!isLoadingCategories &&
+            !categoriesFailed &&
+            categories.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                No categories are available yet. Please check back later.
+              </p>
+            )}
           {errors.categoryId && (
-            <p className="text-sm text-destructive">{errors.categoryId.message}</p>
+            <p className="text-sm text-destructive">
+              {errors.categoryId.message}
+            </p>
           )}
         </div>
 
@@ -136,7 +156,9 @@ export default function SubmitComplaintForm() {
             {...register("location")}
           />
           {errors.location && (
-            <p className="text-sm text-destructive">{errors.location.message}</p>
+            <p className="text-sm text-destructive">
+              {errors.location.message}
+            </p>
           )}
         </div>
 
@@ -151,9 +173,13 @@ export default function SubmitComplaintForm() {
           />
           <div className="flex items-start justify-between gap-4">
             {errors.description ? (
-              <p className="text-sm text-destructive">{errors.description.message}</p>
+              <p className="text-sm text-destructive">
+                {errors.description.message}
+              </p>
             ) : (
-              <p className="text-xs text-muted-foreground">At least 20 characters.</p>
+              <p className="text-xs text-muted-foreground">
+                At least 20 characters.
+              </p>
             )}
             <p className="text-xs text-muted-foreground">
               {descriptionLength}/{MAX_DESCRIPTION}

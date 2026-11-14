@@ -13,7 +13,10 @@ export const changePasswordSchema = z
       .regex(/[a-z]/, "Password must contain at least 1 lowercase letter")
       .regex(/[A-Z]/, "Password must contain at least 1 uppercase letter")
       .regex(/[0-9]/, "Password must contain at least 1 number")
-      .regex(/[^A-Za-z0-9]/, "Password must contain at least 1 special character"),
+      .regex(
+        /[^A-Za-z0-9]/,
+        "Password must contain at least 1 special character",
+      ),
     confirmPassword: z.string().min(1, "Confirm your new password"),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
@@ -24,5 +27,5 @@ export const changePasswordSchema = z
     message: "New password must be different from your current password",
     path: ["newPassword"],
   });
- 
+
 export type ChangePasswordSchemaType = z.infer<typeof changePasswordSchema>;

@@ -5,6 +5,7 @@ import {
   userLogout,
   userRegistration,
   verifyAccount,
+  userResendOtp,
 } from "@/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
@@ -22,7 +23,7 @@ export function useVerifyAccount() {
 
 export function useResendOtp() {
   return useMutation({
-    mutationFn: useResendOtp,
+    mutationFn: userResendOtp,
   });
 }
 

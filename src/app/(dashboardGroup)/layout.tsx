@@ -1,6 +1,10 @@
 import AuthGuard from "@/components/auth/auth-guard";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-export default function DashboardGroupLayout({ children }: { children: ReactNode }) {
+export default function DashboardGroupLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   return <AuthGuard> {children}</AuthGuard>;
 }

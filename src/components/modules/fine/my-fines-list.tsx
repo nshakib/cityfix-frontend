@@ -11,18 +11,25 @@ import { Label } from "@/components/ui/label";
 import { useGetCategories } from "@/hooks/category.hook";
 import { useDisputeFine, useGetMyFines } from "@/hooks/fine.hook";
 import { fineStatuses, type Fine, type FineStatus } from "@/types/fine.type";
-import { disputeSchema, type DisputeSchemaType } from "@/validation/fine.validation";
+import {
+  disputeSchema,
+  type DisputeSchemaType,
+} from "@/validation/fine.validation";
 
 const PAGE_SIZE = 10;
 
-const errorMessage = (err: any, fallback: string) => err?.data?.message ?? fallback;
+const errorMessage = (err: any, fallback: string) =>
+  err?.data?.message ?? fallback;
 
 // "OVERDUE" -> "Overdue"
 const label = (value: string) => value.charAt(0) + value.slice(1).toLowerCase();
 
 const formatDate = (value: string) => new Date(value).toLocaleDateString();
 
-const money = new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT" });
+const money = new Intl.NumberFormat("en-BD", {
+  style: "currency",
+  currency: "BDT",
+});
 
 // What each status means for the citizen, in plain words.
 function statusMessage(fine: Fine): string {
@@ -67,15 +74,25 @@ function DisputeForm({ fine, onDone }: { fine: Fine; onDone: () => void }) {
           onDone();
         },
         onError: (err: any) =>
-          toast.error(errorMessage(err, "Could not submit your dispute. Please try again.")),
+          toast.error(
+            errorMessage(
+              err,
+              "Could not submit your dispute. Please try again.",
+            ),
+          ),
       },
     );
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3 border-t pt-3">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col gap-3 border-t pt-3"
+    >
       <div className="flex flex-col gap-2">
-        <Label htmlFor={`reason-${fine.id}`}>Why do you think this fine is wrong?</Label>
+        <Label htmlFor={`reason-${fine.id}`}>
+          Why do you think this fine is wrong?
+        </Label>
         <textarea
           id={`reason-${fine.id}`}
           rows={4}
@@ -83,7 +100,9 @@ function DisputeForm({ fine, onDone }: { fine: Fine; onDone: () => void }) {
           className="rounded-md border border-input bg-background px-3 py-2 text-sm"
           {...register("reason")}
         />
-        {errors.reason && <p className="text-sm text-destructive">{errors.reason.message}</p>}
+        {errors.reason && (
+          <p className="text-sm text-destructive">{errors.reason.message}</p>
+        )}
       </div>
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={isPending}>
@@ -125,7 +144,8 @@ export default function MyFinesList() {
       <header>
         <h1 className="text-xl font-semibold">My fines</h1>
         <p className="text-sm text-muted-foreground">
-          Fines issued to your account. You can dispute a fine while it is unpaid.
+          Fines issued to your account. You can dispute a fine while it is
+          unpaid.
         </p>
       </header>
 
@@ -152,35 +172,53 @@ export default function MyFinesList() {
         </div>
       )}
 
-      {isPending && <p className="text-sm text-muted-foreground">Loading your fines...</p>}
+      {isPending && (
+        <p className="text-sm text-muted-foreground">Loading your fines...</p>
+      )}
       {isError && (
-        <p className="text-sm text-destructive">Could not load your fines. Refresh to try again.</p>
+        <p className="text-sm text-destructive">
+          Could not load your fines. Refresh to try again.
+        </p>
       )}
 
       {!isPending && !isError && fines.length === 0 && (
         <p className="text-sm text-muted-foreground">
-          {hasFilter ? "No fines with this status." : "You have no fines. Nothing to pay."}
+          {hasFilter
+            ? "No fines with this status."
+            : "You have no fines. Nothing to pay."}
         </p>
       )}
 
-      <ul className={`flex flex-col gap-4 transition-opacity ${isFetching ? "opacity-60" : ""}`}>
+      <ul
+        className={`flex flex-col gap-4 transition-opacity ${isFetching ? "opacity-60" : ""}`}
+      >
         {fines.map((fine) => (
-          <li key={fine.id} className="flex flex-col gap-3 rounded-lg border p-4">
+          <li
+            key={fine.id}
+            className="flex flex-col gap-3 rounded-lg border p-4"
+          >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="font-medium">{fine.reason}</h2>
                 <p className="text-sm text-muted-foreground">
                   Issued {formatDate(fine.issuedAt)}
-                  {categoryName.get(fine.categoryId) && ` · ${categoryName.get(fine.categoryId)}`}
+                  {categoryName.get(fine.categoryId) &&
+                    ` · ${categoryName.get(fine.categoryId)}`}
                 </p>
               </div>
               <div className="shrink-0 text-right">
-                <p className="text-lg font-semibold">{money.format(Number(fine.amount))}</p>
-                <span className="rounded-full border px-2 py-0.5 text-xs">{label(fine.status)}</span>
+                <p className="text-lg font-semibold">
+                  {money.format(Number(fine.amount))}
+                </p>
+                <span className="rounded-full border px-2 py-0.5 text-xs">
+                  {label(fine.status)}
+                </span>
               </div>
             </div>
 
-            <p className="text-sm text-muted-foreground">{statusMessage(fine)}</p>
+            <p className="text-sm text-muted-foreground">
+              {statusMessage(fine)}
+            </p>
 
             {fine.disputeReason && (
               <p className="text-sm">

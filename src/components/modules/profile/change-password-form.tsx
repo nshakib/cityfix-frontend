@@ -19,6 +19,7 @@ import {
   type ChangePasswordSchemaType,
 } from "@/validation/user.validation";
 
+
 const profilePath: Record<UserRole, string> = {
   SUPER_ADMIN: "/admin/profile",
   ADMIN: "/admin/profile",
@@ -58,13 +59,19 @@ function PasswordField({
         <button
           type="button"
           onClick={() => setVisible((prev) => !prev)}
-          aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+          aria-label={
+            visible
+              ? `Hide ${label.toLowerCase()}`
+              : `Show ${label.toLowerCase()}`
+          }
           className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
         >
           {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         </button>
       </div>
-      {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && !error && (
+        <p className="text-xs text-muted-foreground">{hint}</p>
+      )}
       {error && <p className="text-sm text-destructive">{error}</p>}
     </div>
   );
@@ -85,10 +92,17 @@ export default function ChangePasswordForm() {
     formState: { errors },
   } = useForm<ChangePasswordSchemaType>({
     resolver: zodResolver(changePasswordSchema),
-    defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
   });
 
-  const onSubmit = ({ currentPassword, newPassword }: ChangePasswordSchemaType) => {
+  const onSubmit = ({
+    currentPassword,
+    newPassword,
+  }: ChangePasswordSchemaType) => {
     setServerError(null);
     changePassword(
       { currentPassword, newPassword },
@@ -100,7 +114,8 @@ export default function ChangePasswordForm() {
         },
         onError: (err: any) => {
           setServerError(
-            err?.data?.message ?? "Could not change your password. Please try again.",
+            err?.data?.message ??
+              "Could not change your password. Please try again.",
           );
         },
       },
@@ -127,7 +142,8 @@ export default function ChangePasswordForm() {
 
       {user?.authProvider === "GOOGLE" ? (
         <p className="text-sm text-muted-foreground">
-          You sign in with Google, so your account has no CityFix password to change.
+          You sign in with Google, so your account has no CityFix password to
+          change.
         </p>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">

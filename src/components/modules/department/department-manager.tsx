@@ -21,7 +21,8 @@ import {
   type DepartmentSchemaType,
 } from "@/validation/department.validation";
 
-const errorMessage = (err: any, fallback: string) => err?.data?.message ?? fallback;
+const errorMessage = (err: any, fallback: string) =>
+  err?.data?.message ?? fallback;
 
 function DepartmentForm({
   editing,
@@ -53,7 +54,9 @@ function DepartmentForm({
       onDone();
     },
     onError: (err: any) =>
-      toast.error(errorMessage(err, "Could not save the department. Please try again.")),
+      toast.error(
+        errorMessage(err, "Could not save the department. Please try again."),
+      ),
   };
 
   const onSubmit = (values: DepartmentSchemaType) => {
@@ -61,7 +64,10 @@ function DepartmentForm({
       update({ id: editing.id, ...values }, handlers);
     } else {
       // Leave description out entirely when it's empty.
-      create({ name: values.name, description: values.description || undefined }, handlers);
+      create(
+        { name: values.name, description: values.description || undefined },
+        handlers,
+      );
     }
   };
 
@@ -70,12 +76,16 @@ function DepartmentForm({
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-4 rounded-lg border p-4 sm:max-w-md"
     >
-      <h2 className="font-medium">{editing ? "Edit department" : "New department"}</h2>
+      <h2 className="font-medium">
+        {editing ? "Edit department" : "New department"}
+      </h2>
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">Name</Label>
         <Input id="name" aria-invalid={!!errors.name} {...register("name")} />
-        {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
+        {errors.name && (
+          <p className="text-sm text-destructive">{errors.name.message}</p>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -88,13 +98,19 @@ function DepartmentForm({
           {...register("description")}
         />
         {errors.description && (
-          <p className="text-sm text-destructive">{errors.description.message}</p>
+          <p className="text-sm text-destructive">
+            {errors.description.message}
+          </p>
         )}
       </div>
 
       <div className="flex gap-2">
         <Button type="submit" disabled={isCreating || isUpdating}>
-          {isCreating || isUpdating ? "Saving..." : editing ? "Save changes" : "Create department"}
+          {isCreating || isUpdating
+            ? "Saving..."
+            : editing
+              ? "Save changes"
+              : "Create department"}
         </Button>
         <Button type="button" variant="outline" onClick={onDone}>
           Cancel
@@ -107,7 +123,8 @@ function DepartmentForm({
 export default function DepartmentManager() {
   const queryClient = useQueryClient();
   const { data, isPending, isError } = useGetDepartments();
-  const { mutate: setStatus, isPending: isChangingStatus } = useUpdateDepartmentStatus();
+  const { mutate: setStatus, isPending: isChangingStatus } =
+    useUpdateDepartmentStatus();
 
   // null = form closed, "new" = creating, Department = editing that row
   const [formState, setFormState] = useState<null | "new" | Department>(null);
@@ -120,10 +137,15 @@ export default function DepartmentManager() {
       { id: department.id, status: next },
       {
         onSuccess: () => {
-          toast.success(next === "ACTIVE" ? "Department activated" : "Department deactivated");
+          toast.success(
+            next === "ACTIVE"
+              ? "Department activated"
+              : "Department deactivated",
+          );
           queryClient.invalidateQueries({ queryKey: ["departments"] });
         },
-        onError: (err: any) => toast.error(errorMessage(err, "Could not change the status.")),
+        onError: (err: any) =>
+          toast.error(errorMessage(err, "Could not change the status.")),
       },
     );
   };
@@ -150,7 +172,9 @@ export default function DepartmentManager() {
         />
       )}
 
-      {isPending && <p className="text-sm text-muted-foreground">Loading departments...</p>}
+      {isPending && (
+        <p className="text-sm text-muted-foreground">Loading departments...</p>
+      )}
       {isError && (
         <p className="text-sm text-destructive">
           Could not load departments. Refresh to try again.
@@ -180,10 +204,14 @@ export default function DepartmentManager() {
                   <td className="px-4 py-3">
                     <p className="font-medium">{department.name}</p>
                     {department.description && (
-                      <p className="max-w-md text-muted-foreground">{department.description}</p>
+                      <p className="max-w-md text-muted-foreground">
+                        {department.description}
+                      </p>
                     )}
                   </td>
-                  <td className="px-4 py-3">{department._count?.categories ?? 0}</td>
+                  <td className="px-4 py-3">
+                    {department._count?.categories ?? 0}
+                  </td>
                   <td className="px-4 py-3">
                     {department.status === "ACTIVE" ? "Active" : "Inactive"}
                   </td>
@@ -202,7 +230,9 @@ export default function DepartmentManager() {
                         disabled={isChangingStatus}
                         onClick={() => toggleStatus(department)}
                       >
-                        {department.status === "ACTIVE" ? "Deactivate" : "Activate"}
+                        {department.status === "ACTIVE"
+                          ? "Deactivate"
+                          : "Activate"}
                       </Button>
                     </div>
                   </td>

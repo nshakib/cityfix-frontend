@@ -6,20 +6,19 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { useGetMe, useLogout } from "@/hooks/auth.hook";
-import { UserRole } from "@/types";
+import type { UserRole } from "@/types";
 
 const routes = [
   { name: "Home", url: "/" },
   { name: "Track a Complaint", url: "/track" },
   { name: "About us", url: "/about-us" },
 ];
- const dashboardRoute: Record<UserRole, string> = {
-    SUPER_ADMIN: "/admin",
-    ADMIN: "/admin",
-    STAFF: "/staff",
-    CITIZEN: "/dashboard",
-  };
-
+const dashboardRoute: Record<UserRole, string> = {
+  SUPER_ADMIN: "/admin",
+  ADMIN: "/admin",
+  STAFF: "/staff",
+  CITIZEN: "/dashboard",
+};
 
 export default function Navbar() {
   const { data: user, isLoading, isError } = useGetMe();
@@ -28,19 +27,19 @@ export default function Navbar() {
   const { mutate: logout } = useLogout();
   const queryClient = useQueryClient();
 
-  const role:UserRole = user?.data?.role;
+  const role: UserRole | undefined = user?.data?.role;
 
-const handleLogout = () => {
-  logout(undefined, {
-    onSuccess: () => {
-      queryClient.setQueryData(["user"], null);
-      toast.success("Logout successful");
-    },
-    onError: () => {
-      toast.error("Something went wrong. Please try again.");
-    },
-  });
-};
+  const handleLogout = () => {
+    logout(undefined, {
+      onSuccess: () => {
+        queryClient.setQueryData(["user"], null);
+        toast.success("Logout successful");
+      },
+      onError: () => {
+        toast.error("Something went wrong. Please try again.");
+      },
+    });
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -74,22 +73,22 @@ const handleLogout = () => {
 
         <div className="flex items-center gap-3">
           {!isLoading && (isError || !user?.data) && (
-			<>
-				<Button variant="ghost" asChild>
-				<Link href="/login">Login</Link>
-				</Button>
+            <>
+              <Button variant="ghost" asChild>
+                <Link href="/login">Login</Link>
+              </Button>
 
-				<Button asChild>
-				<Link href="/register">Report an Issue</Link>
-				</Button>
-			</>
-			)}
+              <Button asChild>
+                <Link href="/register">Report an Issue</Link>
+              </Button>
+            </>
+          )}
 
-			{!isLoading && !isError && user?.data && (
-			<Button variant="destructive" onClick={handleLogout}>
-				Log out
-			</Button>
-			)}
+          {!isLoading && !isError && user?.data && (
+            <Button variant="destructive" onClick={handleLogout}>
+              Log out
+            </Button>
+          )}
         </div>
       </div>
     </header>

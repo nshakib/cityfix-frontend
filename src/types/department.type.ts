@@ -1,4 +1,3 @@
-
 export type DepartmentStatus = "ACTIVE" | "INACTIVE";
 export type Department = {
   id: string;

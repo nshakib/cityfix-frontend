@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,16 +12,15 @@ import { Label } from "@/components/ui/label";
 import { useGetMe } from "@/hooks/auth.hook";
 import { useUpdateProfile } from "@/hooks/user.hook";
 import type { MeResponseData, UserRole } from "@/types/user.type";
-import { ProfileSchemaType } from "@/types";
+import type { ProfileSchemaType } from "@/types";
 import { profileSchema } from "@/validation";
-
-
+import Image from "next/image";
 
 const roleLabel: Record<UserRole, string> = {
-  SUPER_ADMIN: "Super admin",
-  ADMIN: "Admin",
-  STAFF: "Staff",
-  CITIZEN: "Citizen",
+  SUPER_ADMIN: "/admin",
+  ADMIN: "/admin",
+  STAFF: "/staff",
+  CITIZEN: "/dashboard",
 };
 
 function Detail({ label, value }: { label: string; value?: string | null }) {
@@ -45,9 +43,16 @@ function RoleDetails({ user }: { user: MeResponseData }) {
     );
   }
   if (user.role === "STAFF") {
-    return <Detail label="Department" value={user.staffProfile?.department?.name} />;
+    return (
+      <Detail label="Department" value={user.staffProfile?.department?.name} />
+    );
   }
-  return <Detail label="Organization email" value={user.adminProfile?.organizationEmail} />;
+  return (
+    <Detail
+      label="Organization email"
+      value={user.adminProfile?.organizationEmail}
+    />
+  );
 }
 
 function EditNameForm({ user }: { user: MeResponseData }) {
@@ -76,13 +81,22 @@ function EditNameForm({ user }: { user: MeResponseData }) {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex max-w-sm flex-col gap-4">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex max-w-sm flex-col gap-4"
+    >
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">Full name</Label>
         <Input id="name" aria-invalid={!!errors.name} {...register("name")} />
-        {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
+        {errors.name && (
+          <p className="text-sm text-destructive">{errors.name.message}</p>
+        )}
       </div>
-      <Button type="submit" disabled={isPending || !isDirty} className="self-start">
+      <Button
+        type="submit"
+        disabled={isPending || !isDirty}
+        className="self-start"
+      >
         {isPending ? "Saving..." : "Save changes"}
       </Button>
     </form>
@@ -96,10 +110,18 @@ export default function ProfileView() {
   const user = data?.data;
 
   if (isPending) {
-    return <div className="p-6 text-sm text-muted-foreground">Loading your profile...</div>;
+    return (
+      <div className="p-6 text-sm text-muted-foreground">
+        Loading your profile...
+      </div>
+    );
   }
   if (!user) {
-    return <div className="p-6 text-sm text-destructive">Could not load your profile.</div>;
+    return (
+      <div className="p-6 text-sm text-destructive">
+        Could not load your profile.
+      </div>
+    );
   }
 
   const initials = user.name
@@ -114,7 +136,7 @@ export default function ProfileView() {
       <header className="flex items-center gap-4">
         {user.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={user.imageUrl}
             alt={`${user.name}'s profile photo`}
             className="size-16 rounded-full object-cover"
@@ -129,16 +151,25 @@ export default function ProfileView() {
         )}
         <div>
           <h1 className="text-xl font-semibold">{user.name}</h1>
-          <p className="text-sm text-muted-foreground">{roleLabel[user.role]}</p>
+          <p className="text-sm text-muted-foreground">
+            {roleLabel[user.role]}
+          </p>
         </div>
       </header>
 
-      <section aria-labelledby="account-heading" className="flex flex-col gap-4 border-t pt-6">
+      <section
+        aria-labelledby="account-heading"
+        className="flex flex-col gap-4 border-t pt-6"
+      >
         <div className="flex items-center justify-between">
           <h2 id="account-heading" className="font-medium">
             Account details
           </h2>
-          <Button variant="outline" size="sm" onClick={() => setEditing((prev) => !prev)}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setEditing((prev) => !prev)}
+          >
             {editing ? "Cancel" : "Edit name"}
           </Button>
         </div>

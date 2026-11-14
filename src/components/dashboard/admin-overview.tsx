@@ -14,18 +14,39 @@ const label = (value: string) => {
 
 const cards: { title: string; hint: string; status?: ComplaintStatus }[] = [
   { title: "All complaints", hint: "Across every department" },
-  { title: "Need acknowledging", hint: "New, not yet reviewed", status: "SUBMITTED" },
-  { title: "Waiting for staff", hint: "Reviewed, not yet assigned", status: "ACKNOWLEDGED" },
-  { title: "In progress", hint: "Staff are working on these", status: "IN_PROGRESS" },
-  { title: "Disputed", hint: "Citizens disputed the resolution", status: "DISPUTED" },
+  {
+    title: "Need acknowledging",
+    hint: "New, not yet reviewed",
+    status: "SUBMITTED",
+  },
+  {
+    title: "Waiting for staff",
+    hint: "Reviewed, not yet assigned",
+    status: "ACKNOWLEDGED",
+  },
+  {
+    title: "In progress",
+    hint: "Staff are working on these",
+    status: "IN_PROGRESS",
+  },
+  {
+    title: "Disputed",
+    hint: "Citizens disputed the resolution",
+    status: "DISPUTED",
+  },
   { title: "Closed", hint: "Completed complaints", status: "CLOSED" },
 ];
 
 // Each card reads the total from the list endpoint's meta, asking for a single row.
 function StatCard({ title, hint, status }: (typeof cards)[number]) {
-  const { data, isPending, isError } = useGetAllComplaints({ status, limit: 1 });
+  const { data, isPending, isError } = useGetAllComplaints({
+    status,
+    limit: 1,
+  });
   const total = data?.meta?.total;
-  const href = status ? `/admin/complaints?status=${status}` : "/admin/complaints";
+  const href = status
+    ? `/admin/complaints?status=${status}`
+    : "/admin/complaints";
 
   return (
     <Link
@@ -53,11 +74,15 @@ export default function AdminOverview() {
       <header>
         <h1 className="text-xl font-semibold">Dashboard</h1>
         <p className="text-sm text-muted-foreground">
-          {user ? `Welcome back, ${user.name}.` : "Welcome back."} Here is where complaints stand.
+          {user ? `Welcome back, ${user.name}.` : "Welcome back."} Here is where
+          complaints stand.
         </p>
       </header>
 
-      <section aria-label="Complaint totals" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section
+        aria-label="Complaint totals"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      >
         {cards.map((card) => (
           <StatCard key={card.title} {...card} />
         ))}
@@ -76,12 +101,18 @@ export default function AdminOverview() {
           </Link>
         </div>
 
-        {isPending && <p className="text-sm text-muted-foreground">Loading complaints...</p>}
+        {isPending && (
+          <p className="text-sm text-muted-foreground">Loading complaints...</p>
+        )}
         {isError && (
-          <p className="text-sm text-destructive">Could not load recent complaints.</p>
+          <p className="text-sm text-destructive">
+            Could not load recent complaints.
+          </p>
         )}
         {!isPending && !isError && recent.length === 0 && (
-          <p className="text-sm text-muted-foreground">No complaints have been submitted yet.</p>
+          <p className="text-sm text-muted-foreground">
+            No complaints have been submitted yet.
+          </p>
         )}
 
         {recent.length > 0 && (
@@ -101,12 +132,16 @@ export default function AdminOverview() {
                   <tr key={complaint.id} className="border-b last:border-b-0">
                     <td className="px-4 py-3">
                       <p className="font-medium">{complaint.title}</p>
-                      <p className="text-muted-foreground">{complaint.location}</p>
+                      <p className="text-muted-foreground">
+                        {complaint.location}
+                      </p>
                     </td>
                     <td className="px-4 py-3">{complaint.department.name}</td>
                     <td
                       className={`px-4 py-3 ${
-                        complaint.priority === "URGENT" ? "font-medium text-destructive" : ""
+                        complaint.priority === "URGENT"
+                          ? "font-medium text-destructive"
+                          : ""
                       }`}
                     >
                       {label(complaint.priority)}

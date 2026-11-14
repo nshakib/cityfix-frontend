@@ -2,10 +2,10 @@
 
 import { useGetMe } from "@/hooks";
 import { useRouter } from "next/navigation";
-import { ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
 import AuthLoading from "./auth-loading";
 import AccessDenied from "./access-denied";
-import { UserRole } from "@/types/user.type";
+import type { UserRole } from "@/types/user.type";
 
 interface IProps {
   children: ReactNode;

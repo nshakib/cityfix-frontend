@@ -20,4 +20,3 @@ export interface VerifyAccountPayload {
 export interface ResendOtpPayload {
   email: string;
 }
- 

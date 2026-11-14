@@ -14,7 +14,10 @@ export const adminRoutes: SidebarItems = [
       // SUBMITTED: new complaints the admin still has to acknowledge.
       { title: "New Complaints", url: `${prefix}/complaints?status=SUBMITTED` },
       // ACKNOWLEDGED: reviewed, waiting for a staff member.
-      { title: "Unassigned Queue", url: `${prefix}/complaints?status=ACKNOWLEDGED` },
+      {
+        title: "Unassigned Queue",
+        url: `${prefix}/complaints?status=ACKNOWLEDGED`,
+      },
     ],
   },
   {

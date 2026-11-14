@@ -15,10 +15,17 @@ const label = (value: string) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-const money = new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT" });
+const money = new Intl.NumberFormat("en-BD", {
+  style: "currency",
+  currency: "BDT",
+});
 
 // Complaints that are finished from the citizen's point of view.
-const finishedComplaints: ComplaintStatus[] = ["CLOSED", "CONFIRMED", "REJECTED"];
+const finishedComplaints: ComplaintStatus[] = [
+  "CLOSED",
+  "CONFIRMED",
+  "REJECTED",
+];
 // Fines the citizen still has to deal with.
 const unpaidFines: FineStatus[] = ["ISSUED", "UPHELD", "OVERDUE"];
 
@@ -47,9 +54,16 @@ function StatCard({
 
 export default function CitizenOverview() {
   const { data: meData } = useGetMe();
-  const { data: complaintData, isPending: loadingComplaints, isError: complaintsFailed } =
-    useGetMyComplaints();
-  const { data: fineData, isPending: loadingFines, isError: finesFailed } = useGetMyFines({
+  const {
+    data: complaintData,
+    isPending: loadingComplaints,
+    isError: complaintsFailed,
+  } = useGetMyComplaints();
+  const {
+    data: fineData,
+    isPending: loadingFines,
+    isError: finesFailed,
+  } = useGetMyFines({
     limit: 100,
   });
 
@@ -58,12 +72,16 @@ export default function CitizenOverview() {
   const fines = fineData?.data ?? [];
 
   const open = complaints.filter((c) => !finishedComplaints.includes(c.status));
-  const awaitingConfirmation = complaints.filter((c) => c.status === "RESOLVED");
+  const awaitingConfirmation = complaints.filter(
+    (c) => c.status === "RESOLVED",
+  );
   const unpaid = fines.filter((f) => unpaidFines.includes(f.status));
   const amountDue = unpaid.reduce((sum, fine) => sum + Number(fine.amount), 0);
 
-  const complaintValue = (count: number) => (loadingComplaints || complaintsFailed ? "-" : count);
-  const fineValue = (text: string | number) => (loadingFines || finesFailed ? "-" : text);
+  const complaintValue = (count: number) =>
+    loadingComplaints || complaintsFailed ? "-" : count;
+  const fineValue = (text: string | number) =>
+    loadingFines || finesFailed ? "-" : text;
 
   const notices: { text: string; href: string; action: string }[] = [];
   if (awaitingConfirmation.length > 0) {
@@ -91,8 +109,8 @@ export default function CitizenOverview() {
         <div>
           <h1 className="text-xl font-semibold">Dashboard</h1>
           <p className="text-sm text-muted-foreground">
-            {user ? `Welcome back, ${user.name}.` : "Welcome back."} Here is where your reports
-            stand.
+            {user ? `Welcome back, ${user.name}.` : "Welcome back."} Here is
+            where your reports stand.
           </p>
         </div>
         <Button asChild>
@@ -101,7 +119,10 @@ export default function CitizenOverview() {
       </header>
 
       {notices.length > 0 && (
-        <section aria-label="Needs your attention" className="flex flex-col gap-3">
+        <section
+          aria-label="Needs your attention"
+          className="flex flex-col gap-3"
+        >
           <h2 className="font-medium">Needs your attention</h2>
           {notices.map((notice) => (
             <div
@@ -117,7 +138,10 @@ export default function CitizenOverview() {
         </section>
       )}
 
-      <section aria-label="Summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section
+        aria-label="Summary"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <StatCard
           title="My complaints"
           value={complaintValue(complaints.length)}
@@ -139,7 +163,11 @@ export default function CitizenOverview() {
         <StatCard
           title="Unpaid fines"
           value={fineValue(unpaid.length)}
-          hint={unpaid.length > 0 ? `${money.format(amountDue)} due` : "Nothing to pay"}
+          hint={
+            unpaid.length > 0
+              ? `${money.format(amountDue)} due`
+              : "Nothing to pay"
+          }
           href="/citizen/fines"
         />
       </section>
@@ -157,19 +185,26 @@ export default function CitizenOverview() {
           </Link>
         </div>
 
-        {loadingComplaints && <p className="text-sm text-muted-foreground">Loading...</p>}
+        {loadingComplaints && (
+          <p className="text-sm text-muted-foreground">Loading...</p>
+        )}
         {complaintsFailed && (
-          <p className="text-sm text-destructive">Could not load your complaints.</p>
+          <p className="text-sm text-destructive">
+            Could not load your complaints.
+          </p>
         )}
 
         {!loadingComplaints && !complaintsFailed && recent.length === 0 && (
           <div className="flex flex-col items-start gap-3 rounded-lg border p-6">
             <p className="font-medium">You have not reported anything yet.</p>
             <p className="text-sm text-muted-foreground">
-              Spotted a broken streetlight, a blocked drain, or a pothole? Tell the city team.
+              Spotted a broken streetlight, a blocked drain, or a pothole? Tell
+              the city team.
             </p>
             <Button asChild>
-              <Link href="/citizen/complaints/new">Report your first issue</Link>
+              <Link href="/citizen/complaints/new">
+                Report your first issue
+              </Link>
             </Button>
           </div>
         )}
@@ -177,7 +212,10 @@ export default function CitizenOverview() {
         {recent.length > 0 && (
           <ul className="flex flex-col divide-y rounded-lg border">
             {recent.map((complaint) => (
-              <li key={complaint.id} className="flex items-start justify-between gap-4 p-4">
+              <li
+                key={complaint.id}
+                className="flex items-start justify-between gap-4 p-4"
+              >
                 <div>
                   <p className="font-medium">{complaint.title}</p>
                   <p className="text-sm text-muted-foreground">

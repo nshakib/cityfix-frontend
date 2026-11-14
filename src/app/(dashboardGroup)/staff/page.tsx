@@ -1,9 +1,4 @@
-import React from 'react'
-
-const page = () => {
-  return (
-    <div>page</div>
-  )
+import { redirect } from "next/navigation";
+export default function StaffHomePage() {
+  redirect("/staff/complaints/assigned");
 }
-
-export default page

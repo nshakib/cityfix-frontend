@@ -24,7 +24,12 @@ export const complaintStatuses: ComplaintStatus[] = [
   "CLOSED",
 ];
 
-export const complaintPriorities: ComplaintPriority[] = ["LOW", "MEDIUM", "HIGH", "URGENT"];
+export const complaintPriorities: ComplaintPriority[] = [
+  "LOW",
+  "MEDIUM",
+  "HIGH",
+  "URGENT",
+];
 
 // Row returned by GET /complaints (includes from getAllComplaints in complaint.service.ts)
 export type Complaint = {
@@ -38,7 +43,11 @@ export type Complaint = {
   category: { name: string };
   department: { name: string };
   assignedStaff: { name: string; email?: string } | null;
-  citizen: { name: string; email?: string; citizen?: { contactNumber: string | null } | null };
+  citizen: {
+    name: string;
+    email?: string;
+    citizen?: { contactNumber: string | null } | null;
+  };
 };
 
 export type GetAllComplaintsParams = {

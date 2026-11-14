@@ -20,6 +20,7 @@ import {
   type ComplaintPriority,
   type ComplaintStatus,
 } from "@/types/complaints.type";
+import { string } from "zod";
 
 const PAGE_SIZE = 10;
 
@@ -29,18 +30,31 @@ const label = (value: string) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-const errorMessage = (err: any, fallback: string) => err?.data?.message ?? fallback;
+const errorMessage = (err: any, fallback: string) =>
+  err?.data?.message ?? fallback;
 
-const selectClass = "h-9 rounded-md border border-input bg-background px-3 text-sm";
+const selectClass =
+  "h-9 rounded-md border border-input bg-background px-3 text-sm";
 
 const statusHint: Partial<Record<ComplaintStatus, string>> = {
-  SUBMITTED: "New complaints. Acknowledge each one to review it for assignment.",
+  SUBMITTED:
+    "New complaints. Acknowledge each one to review it for assignment.",
   ACKNOWLEDGED: "Reviewed complaints waiting for a staff member.",
 };
 
-function AssignPanel({ complaint, onDone }: { complaint: Complaint; onDone: () => void }) {
+function AssignPanel({
+  complaint,
+  onDone,
+}: {
+  complaint: Complaint;
+  onDone: () => void;
+}) {
   const queryClient = useQueryClient();
-  const { data, isPending: isLoadingStaff, isError } = useGetStaffList(complaint.departmentId);
+  const {
+    data,
+    isPending: isLoadingStaff,
+    isError,
+  } = useGetStaffList(complaint.department.name);
   const { mutate: assign, isPending } = useAssignComplaint();
   const [staffId, setStaffId] = useState("");
 
@@ -51,13 +65,19 @@ function AssignPanel({ complaint, onDone }: { complaint: Complaint; onDone: () =
       { id: complaint.id, staffId },
       {
         onSuccess: () => {
-          const name = staff.find((s) => s.id === staffId)?.name ?? "staff member";
+          const name =
+            staff.find((s) => s.id === staffId)?.name ?? "staff member";
           toast.success(`Assigned to ${name}`);
           queryClient.invalidateQueries({ queryKey: ["complaints"] });
           onDone();
         },
         onError: (err: any) =>
-          toast.error(errorMessage(err, "Could not assign this complaint. Please try again.")),
+          toast.error(
+            errorMessage(
+              err,
+              "Could not assign this complaint. Please try again.",
+            ),
+          ),
       },
     );
   };
@@ -76,12 +96,16 @@ function AssignPanel({ complaint, onDone }: { complaint: Complaint; onDone: () =
         </p>
       </div>
 
-      {isLoadingStaff && <p className="text-sm text-muted-foreground">Loading staff...</p>}
-      {isError && <p className="text-sm text-destructive">Could not load staff.</p>}
+      {isLoadingStaff && (
+        <p className="text-sm text-muted-foreground">Loading staff...</p>
+      )}
+      {isError && (
+        <p className="text-sm text-destructive">Could not load staff.</p>
+      )}
       {!isLoadingStaff && !isError && staff.length === 0 && (
         <p className="text-sm text-muted-foreground">
-          No active staff in {complaint.department.name}. Add a staff member to this department
-          first.
+          No active staff in {complaint.department.name}. Add a staff member to
+          this department first.
         </p>
       )}
 
@@ -123,7 +147,8 @@ export default function AdminComplaintList() {
   const queryClient = useQueryClient();
 
   const [assigning, setAssigning] = useState<Complaint | null>(null);
-  const { mutate: acknowledge, isPending: isAcknowledging } = useAcknowledgeComplaint();
+  const { mutate: acknowledge, isPending: isAcknowledging } =
+    useAcknowledgeComplaint();
 
   // Filters live in the URL so the sidebar links and page reloads just work.
   const rawStatus = searchParams.get("status");
@@ -131,7 +156,9 @@ export default function AdminComplaintList() {
   const status = complaintStatuses.includes(rawStatus as ComplaintStatus)
     ? (rawStatus as ComplaintStatus)
     : undefined;
-  const priority = complaintPriorities.includes(rawPriority as ComplaintPriority)
+  const priority = complaintPriorities.includes(
+    rawPriority as ComplaintPriority,
+  )
     ? (rawPriority as ComplaintPriority)
     : undefined;
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
@@ -174,12 +201,17 @@ export default function AdminComplaintList() {
       <header>
         <h1 className="text-xl font-semibold">Complaints</h1>
         <p className="text-sm text-muted-foreground">
-          {(status && statusHint[status]) ?? "Every complaint across all departments."}
+          {(status && statusHint[status]) ??
+            "Every complaint across all departments."}
         </p>
       </header>
 
       {assigning && (
-        <AssignPanel key={assigning.id} complaint={assigning} onDone={() => setAssigning(null)} />
+        <AssignPanel
+          key={assigning.id}
+          complaint={assigning}
+          onDone={() => setAssigning(null)}
+        />
       )}
 
       <div className="flex flex-wrap items-end gap-4">
@@ -189,7 +221,12 @@ export default function AdminComplaintList() {
             id="status-filter"
             className={selectClass}
             value={status ?? ""}
-            onChange={(e) => updateParams({ status: e.target.value || undefined, page: undefined })}
+            onChange={(e) =>
+              updateParams({
+                status: e.target.value || undefined,
+                page: undefined,
+              })
+            }
           >
             <option value="">All statuses</option>
             {complaintStatuses.map((s) => (
@@ -207,7 +244,10 @@ export default function AdminComplaintList() {
             className={selectClass}
             value={priority ?? ""}
             onChange={(e) =>
-              updateParams({ priority: e.target.value || undefined, page: undefined })
+              updateParams({
+                priority: e.target.value || undefined,
+                page: undefined,
+              })
             }
           >
             <option value="">All priorities</option>
@@ -222,21 +262,33 @@ export default function AdminComplaintList() {
         {hasFilters && (
           <Button
             variant="ghost"
-            onClick={() => updateParams({ status: undefined, priority: undefined, page: undefined })}
+            onClick={() =>
+              updateParams({
+                status: undefined,
+                priority: undefined,
+                page: undefined,
+              })
+            }
           >
             Clear filters
           </Button>
         )}
       </div>
 
-      {isPending && <p className="text-sm text-muted-foreground">Loading complaints...</p>}
+      {isPending && (
+        <p className="text-sm text-muted-foreground">Loading complaints...</p>
+      )}
       {isError && (
-        <p className="text-sm text-destructive">Could not load complaints. Refresh to try again.</p>
+        <p className="text-sm text-destructive">
+          Could not load complaints. Refresh to try again.
+        </p>
       )}
 
       {!isPending && !isError && complaints.length === 0 && (
         <p className="text-sm text-muted-foreground">
-          {hasFilters ? "No complaints match these filters." : "No complaints have been submitted yet."}
+          {hasFilters
+            ? "No complaints match these filters."
+            : "No complaints have been submitted yet."}
         </p>
       )}
 
@@ -261,19 +313,28 @@ export default function AdminComplaintList() {
             </thead>
             <tbody>
               {complaints.map((complaint) => (
-                <tr key={complaint.id} className="border-b align-top last:border-b-0">
+                <tr
+                  key={complaint.id}
+                  className="border-b align-top last:border-b-0"
+                >
                   <td className="px-4 py-3">
                     <p className="font-medium">{complaint.title}</p>
-                    <p className="text-muted-foreground">{complaint.location}</p>
+                    <p className="text-muted-foreground">
+                      {complaint.location}
+                    </p>
                   </td>
                   <td className="px-4 py-3">
                     <p>{complaint.category.name}</p>
-                    <p className="text-muted-foreground">{complaint.department.name}</p>
+                    <p className="text-muted-foreground">
+                      {complaint.department.name}
+                    </p>
                   </td>
                   <td className="px-4 py-3">{complaint.citizen.name}</td>
                   <td
                     className={`px-4 py-3 ${
-                      complaint.priority === "URGENT" ? "font-medium text-destructive" : ""
+                      complaint.priority === "URGENT"
+                        ? "font-medium text-destructive"
+                        : ""
                     }`}
                   >
                     {label(complaint.priority)}
@@ -308,7 +369,11 @@ export default function AdminComplaintList() {
                       </Button>
                     )}
                     {complaint.status === "ASSIGNED" && (
-                      <Button size="sm" variant="outline" onClick={() => setAssigning(complaint)}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setAssigning(complaint)}
+                      >
                         Reassign
                       </Button>
                     )}

@@ -12,10 +12,10 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import Logo from "@/assets/svg/Logo";
-import { UserRole } from "@/types";
+
+import type { UserRole } from "@/types";
 import { adminRoutes, citizenRoutes, staffRoutes } from "@/routes";
-import { SidebarItems } from "@/types";
+import type { SidebarItems } from "@/types";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -35,11 +35,12 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
   return (
     <Sidebar>
       <SidebarHeader>
-        <Link href="/">
-          <div className="flex items-center gap-2">
-            <Logo />
-            <span>CityFix</span>
-          </div>
+        <Link href="/" className="flex items-center gap-2 font-bold text-lg">
+          {/* <Logo /> */}
+          <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            C
+          </span>
+          CityFix
         </Link>
       </SidebarHeader>
       <SidebarContent>
@@ -51,7 +52,7 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
                 {item.items.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={pathname === item.url}>
-                        <Link href={item.url}>{item.title}</Link>
+                      <Link href={item.url}>{item.title}</Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}

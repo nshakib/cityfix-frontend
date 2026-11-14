@@ -22,7 +22,15 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true
+      "a11y": {
+        "useValidAriaRole": {
+          "level": "error",
+          "options": {
+            "ignoreNonDom": false,
+            "allowInvalidRoles": []
+          }
+        }
+      }
     },
     "domains": {
       "next": "recommended",
